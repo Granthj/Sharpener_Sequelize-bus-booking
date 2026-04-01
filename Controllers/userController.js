@@ -1,5 +1,6 @@
 const User = require('../Models/userSchema');
-
+const Booking = require('../Models/bookingSchema');
+const Bus = require('../Models/busSchema');
 const addUser = async (req, res) => {
     try {
         const { name, email, age } = req.body;
@@ -31,7 +32,30 @@ const getUser = async (req, res) => {
     }
 };
 
+const findAllBookingsWithUserId = async(req,res)=>{
+    try{
+
+        const id = req.params.id;
+        const bookings = await Booking.findAll({
+            where:{
+                userId:id,
+            },
+            attributes:['id','seatNumber'],
+            include:{
+                model:Bus,
+                attributes:['busNumber','id']
+            }
+        });
+        res.status(200).json(bookings);
+
+    }
+    catch (err) {
+        console.log(err);
+        res.status(500).send('Something went wrong');
+    }
+}
 module.exports = {
     addUser,
-    getUser
+    getUser,
+    findAllBookingsWithUserId
 }

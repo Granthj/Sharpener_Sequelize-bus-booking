@@ -1,4 +1,6 @@
 const Bus = require('../Models/busSchema');
+const Booking = require('../Models/bookingSchema');
+const User = require('../Models/userSchema');
 const {Op} = require('sequelize');
 
 const getBusesWithId = async(req,res)=>{
@@ -41,7 +43,30 @@ const postBusDetails = async(req,res)=>{
     }
 }
 
+const findAllBookingsWithBusId = async(req,res)=>{
+    try{
+
+        const id = req.params.id;
+        const bookings = await Booking.findAll({    
+            where:{
+                busId:id,
+            },
+            attributes:['id','seatNumber'],
+            include:{
+                model:User,
+                attributes:['name','email']
+            }
+        });
+        res.status(200).json(bookings);
+
+    }
+    catch (err) {
+        console.log(err);
+        res.status(500).send('Something went wrong');
+    }
+}
 module.exports = {
     getBusesWithId,
-    postBusDetails
+    postBusDetails,
+    findAllBookingsWithBusId
 }
